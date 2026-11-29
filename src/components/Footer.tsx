@@ -97,8 +97,8 @@ const Footer = () => {
           <nav aria-label={t("approved.links")} className="lg:col-span-3">
             <h2 className="mb-4 text-xs font-semibold uppercase tracking-[var(--pl-eyebrow-tracking)] text-foreground">{t("approved.links")}</h2>
             <ul className="space-y-2.5">
-              <li><Link to="/portfolio" className={footerLink}>Portfolio</Link></li>
-              <li><Link to="/ponuda/forma" className={footerLink}>{t("approved.quote")}</Link></li>
+              <li><Link to="/portfolio" className={footerLink}>{t("approved.references")}</Link></li>
+              <li><Link to="/#contact" className={footerLink}>{t("approved.quote")}</Link></li>
               <li><a href="/#contact" onClick={(event) => { event.preventDefault(); goToSection("contact"); }} className={footerLink}>{t("approved.contact")}</a></li>
             </ul>
           </nav>

@@ -17,19 +17,24 @@ const Solutions = () => {
         </header>
 
         <div className={styles.grid}>
-          <article className={`${styles.card} ${styles.flagship}`} data-solution-card="primelink-ai">
+          <a
+            href="https://ai.primelink.hr/"
+            className={`${styles.card} ${styles.flagship}`}
+            data-solution-card="primelink-ai"
+          >
             <div className={styles.icon} aria-hidden="true">
               <BrainCircuit />
             </div>
             <div className={styles.content}>
-              <div className={styles.headingRow}>
-                <h3 className={styles.cardTitle}>{t("solutionsSection.items.primelinkai.name")}</h3>
-                <span className={styles.status}>{t("solutionsSection.items.primelinkai.status")}</span>
-              </div>
+              <h3 className={styles.cardTitle}>{t("solutionsSection.items.primelinkai.name")}</h3>
               <p className={styles.tagline}>{t("solutionsSection.items.primelinkai.tagline")}</p>
               <p className={styles.description}>{t("solutionsSection.items.primelinkai.description")}</p>
+              <span className={styles.cta}>
+                {t("common.learnMore")}
+                <ArrowRight aria-hidden="true" />
+              </span>
             </div>
-          </article>
+          </a>
 
           <Link
             to="/redizajn-web-stranice"

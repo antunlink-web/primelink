@@ -331,7 +331,8 @@ assert.match(dockerfile, /^EXPOSE 3000$/m);
 assert.match(dockerfile, /HEALTHCHECK[\s\S]*http:\/\/127\.0\.0\.1:3000\//);
 assert(!/bun\.lockb|\.\.\/|deploy\/selfcontained/.test(dockerfile), "Docker must use only repository inputs");
 
-const nginx = (await read("nginx.conf")).replace(/#.*$/gm, "");
+const nginxSource = await read("nginx.conf");
+const nginx = nginxSource.replace(/#.*$/gm, "");
 assert.match(nginx, /map \$uri \$primelink_entrypoint\s*\{\s*default \/__primelink_no_static_route__;\s*include \/etc\/nginx\/primelink-static-routes\.map;\s*\}/);
 assert(nginx.indexOf("map ") < nginx.indexOf("server {"), "Map belongs at HTTP scope");
 assert.match(nginx, /listen 3000;/);
@@ -353,15 +354,15 @@ for (const path of ["/usluge/portfolio", "/USLUGE/PORTFOLIO/", "/usluge/nonexist
 for (const path of ["/usluge/", "/usluge/ponuda/forma"]) assert(!legacyRegex.test(path));
 
 
-// Retired URLs must redirect permanently before the generic legacy rule, never 404.
-const retirement = nginx.match(/location ~\* (\^\/[^\s]+besplatna-seo-analiza[^\s]*)\s*\{\s*return 301 (\/ponuda\/forma)\$is_args\$args;\s*\}/);
-assert(retirement, "Permanent retirement redirect must preserve query parameters");
-assert(nginx.indexOf(retirement[0]) < nginx.indexOf(redirect[0]), "Retired aliases must avoid the generic 302 hop");
+// Retired URLs must redirect permanently to the homepage form before the generic legacy rule.
+const retirement = nginxSource.match(/location ~\* (\^\/\(kontakt\|ponuda\/forma\|\(usluge\/\)\?besplatna-seo-analiza\)\/\*\$)\s*\{\s*return 301 "(\/#contact)";\s*\}/);
+assert(retirement, "Permanent retirement redirect must emit the fragment-bearing Location value");
+assert(nginxSource.indexOf(retirement[0]) < nginxSource.indexOf(redirect[0]), "Retired aliases must avoid the generic 302 hop");
 const retiredPattern = new RegExp(retirement[1], "i");
 const hostingRedirects = await read("public/_redirects");
 for (const route of retiredRoutes) {
   assert.equal(retirement[2], route.target);
-  assert(pageSeo[route.target], "Redirect destination must be an existing public page");
+  assert(pageSeo[route.target.split("#", 1)[0] || "/"], "Redirect destination must be an existing public page");
   assert(!pageSeo[route.path], "Retired URLs must not be public service pages");
   for (const path of [route.path, route.path.toUpperCase(), `${route.path}/`, `${route.path}///`]) assert(retiredPattern.test(path));
   for (const path of [route.path, `${route.path}/`]) {
@@ -376,7 +377,7 @@ for (const route of retiredRoutes) {
   assert(navigate.attributes.properties.some(prop => ts.isJsxAttribute(prop) && prop.name.getText(app) === "to" && prop.initializer && ts.isStringLiteral(prop.initializer) && prop.initializer.text === route.target));
   assert(navigate.attributes.properties.some(prop => ts.isJsxAttribute(prop) && prop.name.getText(app) === "replace"));
 }
-for (const path of ["/portfolio", "/besplatna-seo-analiza-extra", "/besplatna-seo-analiza/nested"]) assert(!retiredPattern.test(path));
+for (const path of ["/portfolio", "/ponuda", "/besplatna-seo-analiza-extra", "/besplatna-seo-analiza/nested"]) assert(!retiredPattern.test(path));
 
 const ignore = (await read(".dockerignore")).trim().split(/\r?\n/).filter((line) => line && !line.startsWith("#"));
 function ignored(path: string) {
@@ -394,8 +395,8 @@ for (const path of ["public/sitemap.xml", "public/vendor/fonts/inter.css", "publ
 const manifest = JSON.parse(await read("dist/static-routes.json"));
 const sitemap = [...(await read("public/sitemap.xml")).matchAll(/<loc>(.*?)<\/loc>/g)]
   .map((match) => new URL(match[1]).pathname).sort();
-assert.equal(sitemap.length, 14, "Keep remaining public routes; retire the audit offering");
-assert.equal(legacyRoutes.length, 12, "Keep compatibility entries for current public routes");
+assert.equal(sitemap.length, 12, "Keep useful public routes; consolidate duplicate contact forms");
+assert.equal(legacyRoutes.length, 11, "Keep compatibility entries for current public routes");
 assert.deepEqual(Object.keys(pageSeo).sort(), sitemap, "SEO routes must exactly match the sitemap");
 assert.deepEqual(manifest.routes.map((route: { path: string }) => route.path), sitemap);
 
@@ -469,7 +470,7 @@ for (const { path, file } of manifest.routes) {
 }
 assert.equal(titles.size, sitemap.length, "Every public title must be distinct");
 assert.equal(descriptions.size, sitemap.length, "Every public description must be distinct");
-for (const { target, file } of manifest.compatibilityRoutes) await check(file, pageSeo[target]);
+for (const { target, file } of manifest.compatibilityRoutes) await check(file, pageSeo[target.split("#", 1)[0] || "/"]);
 for (const route of retiredRoutes) {
   const entry = manifest.compatibilityRoutes.find((item: { path: string }) => item.path === route.path);
   assert.equal(entry.status, 301);

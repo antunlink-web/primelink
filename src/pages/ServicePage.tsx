@@ -82,7 +82,7 @@ const ServicePage = ({ fixedSlug }: { fixedSlug?: string }) => {
               {service.hero}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Button size="lg" onClick={() => navigate("/ponuda/forma")}>
+              <Button size="lg" onClick={() => navigate("/#contact")}>
                 {t(isWebsite ? "approved.cta" : "approved.quote")}
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
@@ -187,7 +187,7 @@ const ServicePage = ({ fixedSlug }: { fixedSlug?: string }) => {
               {label("ctaDescription", "U 48 sati šaljemo konkretnu ponudu, jasne rokove i točan opis onoga što dobivate.")}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Button size="lg" onClick={() => navigate("/ponuda/forma")}>
+              <Button size="lg" onClick={() => navigate("/#contact")}>
                 {t(isWebsite ? "approved.cta" : "approved.quote")}
               </Button>
               <Button size="lg" variant="outline" asChild>

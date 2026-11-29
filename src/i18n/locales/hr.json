@@ -583,8 +583,7 @@
       "primelinkai": {
         "name": "PrimeLink AI",
         "tagline": "AI prilagođen vašem poslu.",
-        "description": "AI rješenja prilagođena vašem radu, podacima, privatnosti i budžetu - od cloud asistenta do lokalnog sustava i automatizacije.",
-        "status": "Uskoro"
+        "description": "AI rješenja prilagođena vašem radu, podacima, privatnosti i budžetu - od cloud asistenta do lokalnog sustava i automatizacije."
       },
       "primecrm": {
         "name": "PrimeCRM",
@@ -1022,6 +1021,8 @@
     "error": "Provjerite unesene podatke.",
     "failed": "Slanje nije uspjelo. Pokušajte ponovno ili nas kontaktirajte direktno.",
     "navExamples": "Primjeri",
+    "servicesSolutions": "Usluge i rješenja",
+    "references": "Reference",
     "solutions": "Naša rješenja",
     "links": "Korisni linkovi",
     "country": "Hrvatska",

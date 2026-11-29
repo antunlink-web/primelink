@@ -7,10 +7,8 @@ import { createInstance } from "i18next";
 import { I18nextProvider } from "react-i18next";
 import Index from "../src/pages/Index";
 import OfferPage from "../src/pages/OfferPage";
-import ContactPage from "../src/pages/ContactPage";
 import PortfolioPage from "../src/pages/PortfolioPage";
 import { readFile } from "node:fs/promises";
-import QuoteFormPage from "../src/pages/QuoteFormPage";
 import ServicePage from "../src/pages/ServicePage";
 import { services, getService } from "../src/data/services";
 import { pageSeo } from "../src/data/seo";
@@ -42,7 +40,7 @@ for (const language of ["hr", "en"] as const) {
  assert.equal((home.match(/<details/g) || []).length, 6); // Five FAQs plus optional enquiry details.
  assert(!home.includes('required="" maxLength="1500"'));
  for (const key of ['name','email','website','message','budget','deadline','send','reply'] as const) assert(home.includes(locale.approved[key]));
- const pages = [home, render(<OfferPage/>), render(<ContactPage/>), render(<QuoteFormPage/>), ...services.map(s => render(<ServicePage fixedSlug={s.slug}/>))];
+ const pages = [home, render(<OfferPage/>), ...services.map(s => render(<ServicePage fixedSlug={s.slug}/>))];
  for (const html of pages) {
   assert(!/\bSEO\b|audit|besplatna-seo-analiza/i.test(html), 'Discontinued SEO/audit promotion');
   assert(!/(?:\d+[.,]?\d*\s*€|\b24 (?:sata|hours)|\b48 (?:sati|hours)|99\.9%|Besplatna SEO|Free SEO|besplatnu SEO|free SEO)/i.test(html), 'Outdated commercial claim');

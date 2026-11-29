@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#fdfefe" />
-    <!-- Theme before any CSS (no flash). First visit = light. Keep in sync with src/theme.ts. -->
+    <meta name="theme-color" content="#0f131b" />
+    <!-- Theme before any CSS (no flash). First visit = dark. Keep in sync with src/theme.ts. -->
     <script>
       (function () {
         var KEY = 'primelink-site-theme'
@@ -15,9 +15,9 @@
             var v = localStorage.getItem(KEY)
             if (v === 'dark' || v === 'light') return v
             if (v !== null) localStorage.removeItem(KEY)
-            return 'light'
+            return 'dark'
           } catch (e) {
-            return 'light'
+            return 'dark'
           }
         }
         function apply() {

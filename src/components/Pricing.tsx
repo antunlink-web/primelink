@@ -80,7 +80,7 @@ const Pricing = () => {
                 </li>
               ))}
             </ul>
-            <Button className="w-full" onClick={() => navigate("/ponuda/forma")}>
+            <Button className="w-full" onClick={() => navigate("/#contact")}>
               Zatražite ponudu
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>

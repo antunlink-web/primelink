@@ -31,15 +31,6 @@ export const pageSeo: Record<string, SeoMetadata> = {
     "ogUrl": "https://primelink.hr/ponuda",
     "ogType": "website"
   },
-  "/ponuda/forma": {
-    "title": "Zatražite ponudu — PrimeLink",
-    "description": "Ispunite kratki upitnik i recite nam o svom projektu. Na vaš upit odgovaramo u roku od dva radna dana.",
-    "canonical": "https://primelink.hr/ponuda/forma",
-    "ogTitle": "Zatražite ponudu — PrimeLink",
-    "ogDescription": "Ispunite kratki upitnik i recite nam o svom projektu. Na vaš upit odgovaramo u roku od dva radna dana.",
-    "ogUrl": "https://primelink.hr/ponuda/forma",
-    "ogType": "website"
-  },
   "/portfolio": {
     "title": "Portfolio — Naši projekti i klijenti | PrimeLink",
     "description": "Pregledajte odabrane projekte koje smo razvili — web stranice, web shopovi, SaaS i automatizacije za hrvatske i strane klijente.",
@@ -49,15 +40,6 @@ export const pageSeo: Record<string, SeoMetadata> = {
     "ogUrl": "https://primelink.hr/portfolio",
     "ogType": "website"
   },
-  "/kontakt": {
-    "title": "Kontakt | PrimeLink d.o.o. Zagreb",
-    "description": "Kontaktirajte PrimeLink za izradu web stranica, web aplikacija, CRM sustava i SaaS proizvoda. Email: primelink@primelink.hr, Tel: +385 91 512 2888.",
-    "canonical": "https://primelink.hr/kontakt",
-    "ogTitle": "Kontakt | PrimeLink d.o.o. Zagreb",
-    "ogDescription": "Kontaktirajte PrimeLink za izradu web stranica, web aplikacija, CRM sustava i SaaS proizvoda.",
-    "ogUrl": "https://primelink.hr/kontakt",
-    "ogType": "website"
-  }
 };
 
 for (const service of services) {
@@ -81,8 +63,10 @@ export const notFoundSeo: SeoMetadata = {
 // Retired marketing URLs stay reachable, but are not indexable public services.
 // Keep these destinations aligned with App.tsx, nginx.conf and public/_redirects.
 export const retiredRoutes = [
-  { path: "/besplatna-seo-analiza", target: "/ponuda/forma", status: 301 },
-  { path: "/usluge/besplatna-seo-analiza", target: "/ponuda/forma", status: 301 },
+  { path: "/besplatna-seo-analiza", target: "/#contact", status: 301 },
+  { path: "/usluge/besplatna-seo-analiza", target: "/#contact", status: 301 },
+  { path: "/ponuda/forma", target: "/#contact", status: 301 },
+  { path: "/kontakt", target: "/#contact", status: 301 },
 ] as const;
 
 // Other single-slug aliases keep their existing compatibility behavior.
@@ -95,7 +79,5 @@ export const legacyRoutes = Object.keys(pageSeo)
 export const englishPageSeo: Record<string, { title: string; description: string }> = {
  "/": { title: "Websites, webshops and applications | PrimeLink", description: "Custom websites, webshops, CRM systems and card payment integrations: Stripe, Corvus and Monri. Pricing on enquiry." },
  "/ponuda": { title: "Your project proposal | PrimeLink", description: "Pricing on enquiry. Free personalised homepage concept for websites and webshops, with no obligation." },
- "/ponuda/forma": { title: "Request a quote | PrimeLink", description: "Tell us about your project. We respond within two business days." },
- "/kontakt": { title: "Contact | PrimeLink", description: "Contact PrimeLink about your website, webshop or application. We respond within two business days." },
  "/portfolio": { title: "Project portfolio | PrimeLink", description: "Explore our websites, webshops and applications." },
 };

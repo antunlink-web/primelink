@@ -20,7 +20,7 @@ export default function Hero() {
       <div className="min-w-0 motion-safe:animate-fade-in-up motion-safe:[animation-fill-mode:both]"><p className="text-primary font-medium mb-5">PrimeLink · Zagreb</p>
         <h1 className="text-4xl md:text-5xl xl:text-6xl font-bold tracking-tight leading-[1.12] mb-6">{t('approved.headline')}</h1>
         <p className="text-lg text-muted-foreground leading-relaxed mb-8">{t('approved.intro')}</p>
-        <Button asChild size="lg" className="h-auto whitespace-normal text-center py-4"><Link to="/ponuda/forma">{t('approved.cta')}</Link></Button>
+        <Button asChild size="lg" className="h-auto whitespace-normal text-center py-4"><Link to="/#contact">{t('approved.cta')}</Link></Button>
         <p className="text-sm text-muted-foreground leading-relaxed mt-5 max-w-lg">{t('approved.demo')}</p>
       </div>
       <HeroNetwork

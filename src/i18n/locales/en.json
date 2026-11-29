@@ -582,8 +582,7 @@
       "primelinkai": {
         "name": "PrimeLink AI",
         "tagline": "AI adapted to your business.",
-        "description": "AI solutions adapted to your work, data, privacy requirements and budget - from cloud assistants to local systems and automation.",
-        "status": "Coming soon"
+        "description": "AI solutions adapted to your work, data, privacy requirements and budget - from cloud assistants to local systems and automation."
       },
       "primecrm": {
         "name": "PrimeCRM",
@@ -1021,6 +1020,8 @@
     "error": "Please check your details.",
     "failed": "Sending failed. Please try again or contact us directly.",
     "navExamples": "Examples",
+    "servicesSolutions": "Services & solutions",
+    "references": "References",
     "solutions": "Our solutions",
     "links": "Useful links",
     "country": "Croatia",

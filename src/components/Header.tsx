@@ -1,14 +1,14 @@
 import { getService } from "@/data/services";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, Menu, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ChevronDown, Menu, Sparkles, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeControl from "./ThemeControl";
 import logo from "@/assets/primelink-logo.webp";
 
-const usluge = [
+const services = [
   { to: "/izrada-web-trgovina" },
   { to: "/hosting-odrzavanje" },
   { to: "/izrada-web-stranica" },
@@ -19,7 +19,7 @@ const usluge = [
   { to: "/saas-razvoj" },
 ];
 
-const rjesenja = [
+const solutions = [
   { label: "PrimeCRM", to: "/izrada-crm-sustava" },
   { label: "PrimePay", to: "/integracije-karticnog-placanja" },
   { label: "PrimeDemo", to: "/redizajn-web-stranice" },
@@ -28,49 +28,59 @@ const rjesenja = [
 const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 const desktopLink = `rounded-full px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary ${focusRing}`;
 const mobileLink = `rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary ${focusRing}`;
+const aiLink = `inline-flex items-center gap-1.5 border border-primary/30 bg-primary/10 text-primary hover:border-primary/50 hover:bg-primary/15 ${focusRing}`;
 
 const Header = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const language = i18n.language.startsWith("en") ? "en" : "hr";
-  const quoteOnly = ["/izrada-crm-sustava", "/izrada-web-aplikacija", "/saas-razvoj", "/integracije-karticnog-placanja", "/stripe-integracije", "/hosting-odrzavanje"].includes(location.pathname);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [desktopServicesOpen, setDesktopServicesOpen] = useState(false);
+  const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
+  const desktopServicesRef = useRef<HTMLDivElement>(null);
+  const desktopServicesTriggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setMobileOpen(false);
-  }, [location.pathname]);
+    setDesktopServicesOpen(false);
+  }, [location.pathname, location.hash]);
 
   useEffect(() => {
-    if (!mobileOpen) return;
+    if (!mobileOpen && !desktopServicesOpen) return;
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileOpen(false);
+      if (event.key !== "Escape") return;
+      if (desktopServicesOpen) desktopServicesTriggerRef.current?.focus();
+      setMobileOpen(false);
+      setDesktopServicesOpen(false);
+    };
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (desktopServicesOpen && !desktopServicesRef.current?.contains(event.target as Node)) setDesktopServicesOpen(false);
     };
     const desktop = window.matchMedia("(min-width: 1280px)");
     const closeOnDesktop = () => {
       if (desktop.matches) setMobileOpen(false);
     };
     document.addEventListener("keydown", closeOnEscape);
+    document.addEventListener("pointerdown", closeOnOutsideClick);
     desktop.addEventListener("change", closeOnDesktop);
     return () => {
       document.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
       desktop.removeEventListener("change", closeOnDesktop);
     };
-  }, [mobileOpen]);
-
-  const handleNavClick = (sectionId: string) => {
-    setMobileOpen(false);
-    if (location.pathname !== "/") {
-      navigate("/");
-      setTimeout(() => document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" }), 100);
-    } else {
-      document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+  }, [mobileOpen, desktopServicesOpen]);
 
   const handlePageNav = (path: string) => {
     setMobileOpen(false);
+    setDesktopServicesOpen(false);
     navigate(path);
+  };
+
+  const handleContactNav = () => {
+    setMobileOpen(false);
+    navigate("/#contact");
+    setTimeout(() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }), 100);
   };
 
   const goHome = () => {
@@ -78,6 +88,42 @@ const Header = () => {
     if (location.pathname !== "/") navigate("/");
     else window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  const renderServiceLinks = (mobile = false) => (
+    <>
+      {services.map((service) => (
+        <a
+          key={service.to}
+          role={mobile ? undefined : "menuitem"}
+          href={service.to}
+          onClick={(event) => {
+            event.preventDefault();
+            handlePageNav(service.to);
+          }}
+          className={mobile ? mobileLink : `block rounded-xl px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground ${focusRing}`}
+        >
+          {getService(service.to.slice(1), i18n.language)?.navTitle}
+        </a>
+      ))}
+      <div className={mobile ? "my-2 h-px bg-border" : "my-1.5 h-px bg-border"} />
+      {!mobile && <p className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-[var(--pl-eyebrow-tracking)] text-muted-foreground">{t("approved.solutions")}</p>}
+      {solutions.map((solution) => (
+        <a
+          key={solution.label}
+          role={mobile ? undefined : "menuitem"}
+          href={solution.to}
+          onClick={(event) => {
+            event.preventDefault();
+            handlePageNav(solution.to);
+          }}
+          className={mobile ? mobileLink : `block rounded-xl px-3 py-2 transition-colors hover:bg-secondary ${focusRing}`}
+        >
+          <span className="block text-sm font-medium text-foreground">{solution.label}</span>
+          <span className="block text-xs leading-relaxed text-muted-foreground">{t(`solutionsSection.items.${solution.label.toLowerCase()}.tagline`)}</span>
+        </a>
+      ))}
+    </>
+  );
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
@@ -103,70 +149,43 @@ const Header = () => {
         </a>
 
         <nav aria-label={language === "en" ? "Main navigation" : "Glavna navigacija"} className="hidden items-center gap-0.5 xl:flex">
-          <div className="group relative">
-            <button type="button" aria-haspopup="true" className={`${desktopLink} flex items-center gap-1`}>
-              {t("approved.services")}
-              <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:rotate-180 group-focus-within:rotate-180" strokeWidth={1.8} aria-hidden="true" />
+          <div ref={desktopServicesRef} className="relative">
+            <button
+              ref={desktopServicesTriggerRef}
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={desktopServicesOpen}
+              aria-controls="desktop-services-menu"
+              onClick={() => setDesktopServicesOpen((open) => !open)}
+              className={`${desktopLink} flex items-center gap-1`}
+            >
+              {t("approved.servicesSolutions")}
+              <ChevronDown className={`h-3.5 w-3.5 text-muted-foreground transition-transform ${desktopServicesOpen ? "rotate-180" : ""}`} strokeWidth={1.8} aria-hidden="true" />
             </button>
-            <div className="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3 opacity-0 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-              <div className="w-72 rounded-[var(--pl-radius-lg)] border border-border bg-card p-2 shadow-[var(--pl-shadow)]">
-                {usluge.map((service) => (
-                  <a
-                    key={service.to}
-                    href={service.to}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      handlePageNav(service.to);
-                    }}
-                    className={`block rounded-xl px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground ${focusRing}`}
-                  >
-                    {getService(service.to.slice(1), i18n.language)?.navTitle}
-                  </a>
-                ))}
+            {desktopServicesOpen && (
+              <div id="desktop-services-menu" role="menu" className="absolute left-1/2 top-full z-50 max-h-[calc(100vh-7rem)] w-80 -translate-x-1/2 overflow-y-auto pt-3">
+                <div className="rounded-[var(--pl-radius-lg)] border border-border bg-card p-2 shadow-[var(--pl-shadow)]">
+                  <p className="px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-[var(--pl-eyebrow-tracking)] text-muted-foreground">{t("approved.services")}</p>
+                  {renderServiceLinks()}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
-          <div className="group relative">
-            <button type="button" aria-haspopup="true" className={`${desktopLink} flex items-center gap-1`}>
-              {t("approved.solutions")}
-              <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:rotate-180 group-focus-within:rotate-180" strokeWidth={1.8} aria-hidden="true" />
-            </button>
-            <div className="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3 opacity-0 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-              <div className="w-72 rounded-[var(--pl-radius-lg)] border border-border bg-card p-2 shadow-[var(--pl-shadow)]">
-                {rjesenja.map((solution) => (
-                  <a
-                    key={solution.label}
-                    href={solution.to}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      handlePageNav(solution.to);
-                    }}
-                    className={`block rounded-xl px-3 py-2.5 transition-colors hover:bg-secondary ${focusRing}`}
-                  >
-                    <span className="block text-sm font-medium text-foreground">{solution.label}</span>
-                    <span className="block text-xs leading-relaxed text-muted-foreground">{t(`solutionsSection.items.${solution.label.toLowerCase()}.tagline`)}</span>
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <a href="/portfolio" onClick={(event) => { event.preventDefault(); handlePageNav("/portfolio"); }} className={desktopLink}>Portfolio</a>
+          <a href="/portfolio" onClick={(event) => { event.preventDefault(); handlePageNav("/portfolio"); }} className={desktopLink}>{t("approved.references")}</a>
           <a href="https://demo.primelink.com.hr/" target="_blank" rel="noopener noreferrer" className={desktopLink}>{t("approved.navExamples")}</a>
-          <a href="/#contact" onClick={(event) => { event.preventDefault(); handleNavClick("contact"); }} className={desktopLink}>{t("approved.contact")}</a>
+          <a href="/#contact" onClick={(event) => { event.preventDefault(); handleContactNav(); }} className={desktopLink}>{t("approved.contact")}</a>
+          <a href="https://ai.primelink.hr/" className={`${desktopLink} ${aiLink}`}><Sparkles className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />PrimeLink AI</a>
         </nav>
 
         <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
-          <LanguageSwitcher />
-          <ThemeControl />
-          <Button
-            size="sm"
-            className="hidden h-10 rounded-full bg-primary px-4 shadow-[var(--pl-shadow-lift)] hover:bg-[var(--pl-primary-hover)] xl:inline-flex"
-            onClick={() => navigate("/ponuda/forma")}
-          >
-            {t(quoteOnly ? "approved.quote" : "approved.cta")}
-          </Button>
+          <div className="hidden items-center gap-2 xl:flex">
+            <LanguageSwitcher />
+            <ThemeControl />
+            <Button asChild size="sm" className="h-10 rounded-full bg-primary px-4 shadow-[var(--pl-shadow-lift)] hover:bg-[var(--pl-primary-hover)]">
+              <a href="/#contact" onClick={(event) => { event.preventDefault(); handleContactNav(); }}>{t("approved.quote")}</a>
+            </Button>
+          </div>
           <Button
             variant="ghost"
             size="icon"
@@ -184,25 +203,28 @@ const Header = () => {
       {mobileOpen && (
         <div id="mobile-navigation" className="mx-auto mt-2 max-h-[calc(100dvh-6.5rem)] max-w-[1240px] overflow-y-auto rounded-[var(--pl-radius-lg)] border border-border bg-card p-3 shadow-[var(--pl-shadow)] xl:hidden">
           <nav aria-label={language === "en" ? "Mobile navigation" : "Mobilna navigacija"} className="flex flex-col">
-            <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[var(--pl-eyebrow-tracking)] text-muted-foreground">{t("approved.services")}</p>
-            {usluge.map((service) => (
-              <a key={service.to} href={service.to} onClick={(event) => { event.preventDefault(); handlePageNav(service.to); }} className={mobileLink}>
-                {getService(service.to.slice(1), i18n.language)?.navTitle}
-              </a>
-            ))}
-            <p className="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-[var(--pl-eyebrow-tracking)] text-muted-foreground">{t("approved.solutions")}</p>
-            {rjesenja.map((solution) => (
-              <a key={solution.label} href={solution.to} onClick={(event) => { event.preventDefault(); handlePageNav(solution.to); }} className={mobileLink}>
-                {solution.label}
-                <span className="block text-xs font-normal text-muted-foreground">{t(`solutionsSection.items.${solution.label.toLowerCase()}.tagline`)}</span>
-              </a>
-            ))}
-            <div className="my-3 h-px bg-border" />
-            <a href="/portfolio" onClick={(event) => { event.preventDefault(); handlePageNav("/portfolio"); }} className={mobileLink}>Portfolio</a>
+            <button
+              type="button"
+              aria-expanded={mobileServicesOpen}
+              aria-controls="mobile-services-menu"
+              onClick={() => setMobileServicesOpen((open) => !open)}
+              className={`${mobileLink} flex items-center justify-between text-left`}
+            >
+              {t("approved.servicesSolutions")}
+              <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${mobileServicesOpen ? "rotate-180" : ""}`} strokeWidth={1.8} aria-hidden="true" />
+            </button>
+            {mobileServicesOpen && <div id="mobile-services-menu" className="ml-2 border-l border-border pl-2">{renderServiceLinks(true)}</div>}
+            <a href="/portfolio" onClick={(event) => { event.preventDefault(); handlePageNav("/portfolio"); }} className={mobileLink}>{t("approved.references")}</a>
             <a href="https://demo.primelink.com.hr/" target="_blank" rel="noopener noreferrer" onClick={() => setMobileOpen(false)} className={mobileLink}>{t("approved.navExamples")}</a>
-            <a href="/#contact" onClick={(event) => { event.preventDefault(); handleNavClick("contact"); }} className={mobileLink}>{t("approved.contact")}</a>
-            <Button className="mt-3 h-11 w-full rounded-full bg-primary shadow-[var(--pl-shadow-lift)] hover:bg-[var(--pl-primary-hover)]" onClick={() => { setMobileOpen(false); navigate("/ponuda/forma"); }}>
-              {t(quoteOnly ? "approved.quote" : "approved.cta")}
+            <a href="/#contact" onClick={(event) => { event.preventDefault(); handleContactNav(); }} className={mobileLink}>{t("approved.contact")}</a>
+            <a href="https://ai.primelink.hr/" className={`${mobileLink} ${aiLink} my-1`}><Sparkles className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />PrimeLink AI</a>
+            <div className="my-3 h-px bg-border" />
+            <div className="flex flex-wrap items-center gap-2 px-1 py-1">
+              <LanguageSwitcher />
+              <ThemeControl />
+            </div>
+            <Button asChild className="mt-3 h-11 w-full rounded-full bg-primary shadow-[var(--pl-shadow-lift)] hover:bg-[var(--pl-primary-hover)]">
+              <a href="/#contact" onClick={(event) => { event.preventDefault(); handleContactNav(); }}>{t("approved.quote")}</a>
             </Button>
           </nav>
         </div>

@@ -16,6 +16,6 @@ Contact: primelink@primelink.hr · +385 91 512 2888 · Zagreb, Croatia
 - [SaaS razvoj](/saas-razvoj): SaaS product development from MVP to production.
 - [Hosting i održavanje](/hosting-odrzavanje): Hosting, maintenance and support within the scope and renewal terms defined in each proposal.
 - [Ponuda](/ponuda): Service packages and FAQ.
-- [Request a quote](/ponuda/forma): Short enquiry form with service selection, name and email, optional website and message, and expandable optional phone, budget and preferred deadline fields.
+- [Request a quote](/#contact): Homepage enquiry form with service selection, name and email, optional website and message, and expandable optional phone, budget and preferred deadline fields.
 - [Portfolio](/portfolio): Selected client projects.
-- [Kontakt](/kontakt): Contact form and company details.
+- [Contact](/#contact): Homepage enquiry form and company details.

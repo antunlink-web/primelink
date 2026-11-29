@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 /**
  * The site has two explicit themes. The inline script in index.html applies the stored choice
- * before CSS loads; when nothing valid is stored, both layers resolve to light.
+ * before CSS loads; when nothing valid is stored, both layers resolve to dark.
  */
 export type ThemePref = 'light' | 'dark'
 export type Theme = 'light' | 'dark'
@@ -14,9 +14,9 @@ const EVENT = 'primelink-theme'
 export function getPref(): ThemePref {
   try {
     const v = window.localStorage.getItem(KEY)
-    return v === 'dark' ? 'dark' : 'light'
+    return v === 'light' ? 'light' : 'dark'
   } catch {
-    return 'light'
+    return 'dark'
   }
 }
 
@@ -58,9 +58,9 @@ function subscribe(cb: () => void) {
 }
 
 export function useTheme(): Theme {
-  return useSyncExternalStore(subscribe, getTheme, () => 'light' as const)
+  return useSyncExternalStore(subscribe, getTheme, () => 'dark' as const)
 }
 
 export function useThemePref(): ThemePref {
-  return useSyncExternalStore(subscribe, getPref, () => 'light' as const)
+  return useSyncExternalStore(subscribe, getPref, () => 'dark' as const)
 }

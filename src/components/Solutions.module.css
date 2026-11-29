@@ -72,7 +72,8 @@
   box-shadow: var(--pl-shadow-lift);
 }
 
-.demoCard:focus-visible {
+.demoCard:focus-visible,
+.flagship:focus-visible {
   outline: 2px solid var(--pl-focus);
   outline-offset: 3px;
 }
@@ -99,13 +100,6 @@
   min-width: 0;
 }
 
-.headingRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.625rem;
-  align-items: center;
-}
-
 .cardTitle {
   margin: 0;
   color: var(--pl-text);
@@ -113,19 +107,6 @@
   font-weight: var(--pl-weight-semibold);
   letter-spacing: var(--pl-tracking-title);
   line-height: 1.25;
-}
-
-.status {
-  display: inline-flex;
-  align-items: center;
-  min-height: 1.5rem;
-  border-radius: var(--pl-radius-pill);
-  background: var(--pl-warning-soft);
-  color: var(--pl-warning-text);
-  padding-inline: 0.625rem;
-  font-size: 0.6875rem;
-  font-weight: var(--pl-weight-medium);
-  line-height: 1;
 }
 
 .tagline {
@@ -159,7 +140,8 @@
   transition: transform var(--pl-dur-fast) var(--pl-ease);
 }
 
-.demoCard:hover .cta svg {
+.demoCard:hover .cta svg,
+.flagship:hover .cta svg {
   transform: translateX(0.2rem);
 }
 
@@ -199,7 +181,8 @@
 
   .demoCard:hover,
   .flagship:hover,
-  .demoCard:hover .cta svg {
+  .demoCard:hover .cta svg,
+  .flagship:hover .cta svg {
     transform: none;
   }
 }

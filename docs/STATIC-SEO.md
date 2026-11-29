@@ -116,7 +116,7 @@ the 404 document.
 ## Build artifacts
 
 - `dist/index.html` and `<route>/index.html`: the 12 sitemap routes.
-- `dist/usluge/<slug>/index.html`: 10 known compatibility aliases, with destination
+- `dist/usluge/<slug>/index.html`: 11 known compatibility aliases, with destination
   metadata and the unchanged client redirect.
 - `dist/404.html`: NotFound markup and `noindex, nofollow`.
 - `dist/static-routes.json`: deterministic paths, files, legacy targets, dynamic
@@ -135,20 +135,19 @@ Public routes:
 /stripe-integracije
 /saas-razvoj
 /ponuda
-/ponuda/forma
 /portfolio
-/kontakt
-/besplatna-seo-analiza
 ```
 
 Compatibility entrypoints:
 
 ```text
+/kontakt -> /#contact (301 at the server/static host)
+/ponuda/forma -> /#contact (301 at the server/static host)
+/besplatna-seo-analiza -> /#contact (301 at the server/static host)
 /usluge/besplatna-seo-analiza
 /usluge/izrada-crm-sustava
 /usluge/izrada-web-aplikacija
 /usluge/izrada-web-stranica
-/usluge/kontakt
 /usluge/ponuda
 /usluge/portfolio
 /usluge/redizajn-web-stranice
@@ -160,8 +159,7 @@ Compatibility entrypoints:
 the browser location with `/:slug`. This pattern cannot be exhaustively listed as
 static files. Preserve it at the server using the redirect below. For example,
 `/usluge/portfolio` reaches `/portfolio`, and `/usluge/missing` redirects to
-`/missing`, which returns 404. `/usluge/ponuda/forma` does not match this pattern
-and was never a valid route.
+`/missing`, which returns 404. `/usluge/ponuda/forma` does not match this pattern.
 
 ## Repository-owned Docker/nginx deployment
 

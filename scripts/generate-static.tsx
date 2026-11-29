@@ -42,7 +42,8 @@ for (const route of routes) {
 const compatibilityRoutes = [...legacyRoutes, ...retiredRoutes].map((route) => ({ ...route, file: entrypoint(route.path) }));
 for (const route of compatibilityRoutes) {
   // Canonical metadata describes the destination; retired URLs also work without JS.
-  const html = htmlFor(pageSeo[route.target]);
+  const targetPath = route.target.split("#", 1)[0] || "/";
+  const html = htmlFor(pageSeo[targetPath]);
   await writeEntry(route.file, "status" in route
     ? html.replace("</head>", `<meta http-equiv="refresh" content="0;url=${route.target}"></head>`)
     : html);

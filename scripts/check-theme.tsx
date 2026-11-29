@@ -5,8 +5,10 @@ import { createInstance } from "i18next";
 
 const { JSDOM } = await import(process.env.JSDOM_MODULE || "jsdom");
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const runtime = await readFile(new URL("../src/theme.ts", import.meta.url), "utf8");
 const bootstrap = html.match(/<script>\s*([\s\S]*?)<\/script>/)?.[1];
 assert(bootstrap);
+assert(!/matchMedia|prefers-color-scheme/.test(`${bootstrap}\n${runtime}`), "Theme must not follow the system/device preference");
 assert(html.indexOf(bootstrap) < html.indexOf("/brand/fonts.css"));
 assert(html.indexOf("/brand/fonts.css") < html.indexOf("/brand/tokens.css"));
 assert.equal((html.match(/<meta name="theme-color"/g) || []).length, 1);
@@ -27,8 +29,8 @@ function page(pref: string | null, blocked = false) {
 }
 
 for (const [pref, expected, color] of [
-  [null, "light", "#fdfefe"],
-  ["invalid", "light", "#fdfefe"],
+  [null, "dark", "#0f131b"],
+  ["invalid", "dark", "#0f131b"],
   ["light", "light", "#fdfefe"],
   ["dark", "dark", "#0f131b"],
 ] as const) {
@@ -40,7 +42,7 @@ for (const [pref, expected, color] of [
 }
 
 const blocked = page(null, true);
-assert.equal(blocked.theme(), "light");
+assert.equal(blocked.theme(), "dark");
 blocked.window.close();
 
 const p = page(null);
@@ -72,44 +74,58 @@ const root = createRoot(document.getElementById("root")!);
 
 try {
   await act(async () => root.render(<I18nextProvider i18n={i18n}><ThemeControl /></I18nextProvider>));
-  const choices = () => Array.from(document.querySelectorAll<HTMLInputElement>('input[name="site-theme"]'));
-  assert.deepEqual(choices().map((choice) => choice.value), ["light", "dark"]);
-  assert.deepEqual(choices().map((choice) => choice.parentElement?.textContent?.trim()), ["Svijetla", "Tamna"]);
-  assert.equal(choices()[0].checked, true);
+  const trigger = () => document.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')!;
+  const choices = () => Array.from(document.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]'));
+  assert.equal(trigger().textContent?.replace(/\s/g, ""), "Tamna");
+  assert.equal(trigger().getAttribute("aria-expanded"), "false");
+
+  await act(async () => trigger().click());
+  assert.deepEqual(choices().map((choice) => choice.textContent?.trim()), ["Tamna", "Svijetla"]);
+  assert.deepEqual(choices().map((choice) => choice.getAttribute("aria-checked")), ["true", "false"]);
 
   await act(async () => choices()[1].click());
-  assert.equal(p.theme(), "dark");
-  assert.equal(getPref(), "dark");
-  assert.equal(window.localStorage.getItem(key), "dark");
-  assert.equal(choices()[1].checked, true);
-  const darkReload = page(window.localStorage.getItem(key));
-  assert.equal(darkReload.theme(), "dark");
-  darkReload.window.close();
-
-  await act(async () => choices()[0].click());
   assert.equal(p.theme(), "light");
   assert.equal(getPref(), "light");
   assert.equal(window.localStorage.getItem(key), "light");
-  assert.equal(choices()[0].checked, true);
+  assert.equal(trigger().textContent?.replace(/\s/g, ""), "Svijetla");
   const lightReload = page(window.localStorage.getItem(key));
   assert.equal(lightReload.theme(), "light");
   lightReload.window.close();
 
-  for (const pref of ["dark", "light", null] as const) {
+  await act(async () => trigger().click());
+  await act(async () => choices()[0].click());
+  assert.equal(p.theme(), "dark");
+  assert.equal(getPref(), "dark");
+  assert.equal(window.localStorage.getItem(key), "dark");
+  assert.equal(trigger().textContent?.replace(/\s/g, ""), "Tamna");
+  const darkReload = page(window.localStorage.getItem(key));
+  assert.equal(darkReload.theme(), "dark");
+  darkReload.window.close();
+
+  await act(async () => trigger().click());
+  assert.equal(trigger().getAttribute("aria-expanded"), "true");
+  await act(async () => document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+  assert.equal(trigger().getAttribute("aria-expanded"), "false");
+  assert.equal(document.activeElement, trigger());
+
+  for (const pref of ["dark", "light", "invalid", null] as const) {
     await act(async () => {
       if (pref === null) window.localStorage.clear();
       else window.localStorage.setItem(key, pref);
       window.dispatchEvent(new window.StorageEvent("storage", { key: pref === null ? null : key }));
     });
-    assert.equal(p.theme(), pref ?? "light");
-    assert.equal(getPref(), pref ?? "light");
+    const expected = pref === "light" ? "light" : "dark";
+    assert.equal(p.theme(), expected);
+    assert.equal(getPref(), expected);
   }
 
   await act(async () => setPref("dark"));
   assert.equal(document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content, "#0f131b");
   await act(async () => i18n.changeLanguage("en"));
-  assert.deepEqual(choices().map((choice) => choice.parentElement?.textContent?.trim()), ["Light", "Dark"]);
-  console.log("PASS: pre-CSS light default, saved/invalid/blocked storage, explicit light/dark persistence, cross-tab sync, theme-color and accessible HR/EN control");
+  assert.equal(trigger().textContent?.replace(/\s/g, ""), "Dark");
+  await act(async () => trigger().click());
+  assert.deepEqual(choices().map((choice) => choice.textContent?.trim()), ["Dark", "Light"]);
+  console.log("PASS: pre-CSS dark default, saved/invalid/blocked storage, explicit light/dark persistence, cross-tab sync, theme-color and accessible keyboard/Escape HR/EN dropdown");
 } finally {
   await act(async () => root.unmount());
   window.close();

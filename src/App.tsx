@@ -6,9 +6,7 @@ import Index from "./pages/Index";
 const NotFound = lazy(() => import("./pages/NotFound"));
 const OfferPage = lazy(() => import("./pages/OfferPage"));
 const PortfolioPage = lazy(() => import("./pages/PortfolioPage"));
-const QuoteFormPage = lazy(() => import("./pages/QuoteFormPage"));
 const ServicePage = lazy(() => import("./pages/ServicePage"));
-const ContactPage = lazy(() => import("./pages/ContactPage"));
 
 const LegacyRedirect = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -24,11 +22,11 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/ponuda" element={<OfferPage />} />
-          <Route path="/ponuda/forma" element={<QuoteFormPage />} />
+          <Route path="/ponuda/forma" element={<Navigate to="/#contact" replace />} />
           <Route path="/portfolio" element={<PortfolioPage />} />
-          <Route path="/kontakt" element={<ContactPage />} />
-          <Route path="/besplatna-seo-analiza" element={<Navigate to="/ponuda/forma" replace />} />
-          <Route path="/usluge/besplatna-seo-analiza" element={<Navigate to="/ponuda/forma" replace />} />
+          <Route path="/kontakt" element={<Navigate to="/#contact" replace />} />
+          <Route path="/besplatna-seo-analiza" element={<Navigate to="/#contact" replace />} />
+          <Route path="/usluge/besplatna-seo-analiza" element={<Navigate to="/#contact" replace />} />
 
           <Route path="/izrada-web-trgovina" element={<ServicePage fixedSlug="izrada-web-trgovina" />} />
           <Route path="/hosting-odrzavanje" element={<ServicePage fixedSlug="hosting-odrzavanje" />} />

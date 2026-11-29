@@ -1,5 +1,9 @@
-/besplatna-seo-analiza    /ponuda/forma   301
-/besplatna-seo-analiza/    /ponuda/forma   301
-/usluge/besplatna-seo-analiza    /ponuda/forma   301
-/usluge/besplatna-seo-analiza/    /ponuda/forma   301
+/besplatna-seo-analiza    /#contact   301
+/besplatna-seo-analiza/    /#contact   301
+/usluge/besplatna-seo-analiza    /#contact   301
+/usluge/besplatna-seo-analiza/    /#contact   301
+/ponuda/forma    /#contact   301
+/ponuda/forma/    /#contact   301
+/kontakt    /#contact   301
+/kontakt/    /#contact   301
 /*    /index.html   200
