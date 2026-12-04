@@ -220,6 +220,7 @@ export const PortfolioShowcase: React.FC<PortfolioShowcaseProps> = ({
 
       const W = st.stageWidth;
       const cardW = st.cardWidth;
+      const cardH = cardW * 0.625;
       const stepX = clamp(W * 0.28, 220, 340);
 
       for (let i = 0; i < count; i++) {
@@ -254,7 +255,7 @@ export const PortfolioShowcase: React.FC<PortfolioShowcaseProps> = ({
         card.style.width = `${cardW}px`;
         card.style.opacity = opacity.toFixed(3);
         card.style.zIndex = String(Math.round(50 - absD * 10 + (isHovered ? 6 : 0)));
-        card.style.transform = `translate3d(${translateX.toFixed(1)}px, ${translateY.toFixed(1)}px, ${translateZ.toFixed(1)}px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        card.style.transform = `translate3d(${(translateX - cardW / 2).toFixed(1)}px, ${(translateY - cardH / 2).toFixed(1)}px, ${translateZ.toFixed(1)}px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
       }
 
       rafId = requestAnimationFrame(frame);
