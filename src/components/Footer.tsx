@@ -3,6 +3,7 @@ import { getService } from "@/data/services";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import logo from "@/assets/primelink-logo.webp";
+import logoLight from "@/assets/primelink-logo-light.webp";
 
 const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-secondary";
 const footerLink = `rounded-md text-sm leading-relaxed text-muted-foreground transition-colors hover:text-foreground ${focusRing}`;
@@ -41,7 +42,8 @@ const Footer = () => {
               aria-label={language === "en" ? "PrimeLink home" : "PrimeLink početna"}
               className={`mb-5 inline-flex items-center gap-3 rounded-lg ${focusRing}`}
             >
-              <img src={logo} alt="" width="36" height="36" loading="lazy" className="h-9 w-9 rounded-md object-contain dark:bg-foreground dark:ring-4 dark:ring-foreground" />
+              <img src={logo} alt="" width="36" height="36" loading="lazy" className="h-9 w-9 rounded-md object-contain dark:hidden" />
+              <img src={logoLight} alt="" width="36" height="36" loading="lazy" className="hidden h-9 w-9 rounded-md object-contain dark:block" />
               <span className="text-lg font-semibold tracking-[-0.02em] text-foreground">PrimeLink</span>
             </a>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">{t("footer.description")}</p>

@@ -7,6 +7,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeControl from "./ThemeControl";
 import logo from "@/assets/primelink-logo.webp";
+import logoLight from "@/assets/primelink-logo-light.webp";
 
 const services = [
   { to: "/izrada-web-trgovina" },
@@ -143,7 +144,15 @@ const Header = () => {
             width="36"
             height="36"
             decoding="async"
-            className="h-9 w-9 rounded-md object-contain dark:bg-foreground dark:ring-4 dark:ring-foreground"
+            className="h-9 w-9 rounded-md object-contain dark:hidden"
+          />
+          <img
+            src={logoLight}
+            alt=""
+            width="36"
+            height="36"
+            decoding="async"
+            className="hidden h-9 w-9 rounded-md object-contain dark:block"
           />
           <span className="hidden text-lg font-semibold tracking-[-0.02em] text-foreground sm:inline">PrimeLink</span>
         </a>
