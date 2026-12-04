@@ -332,6 +332,7 @@
     "finalCtaCall": "Call us"
   },
   "portfolio": {
+    "allReferences": "All references",
     "badge": "Portfolio",
     "heroTitle": "Our Work",
     "heroSubtitle": "Selected projects demonstrating our expertise in SaaS platforms, automation systems, and custom web applications.",

@@ -4,11 +4,12 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { sortPortfolioProjects } from "@/data/portfolio-sort";
+import PortfolioShowcase from "@/components/PortfolioShowcase";
 
 import luxurysecondhandImg from "@/assets/projects/luxurysecondhand-portfolio.webp";
 import alphaMedicalImg from "@/assets/projects/alpha-medical-portfolio.webp";
@@ -437,8 +438,22 @@ const PortfolioPage = () => {
   const gridRef = useRef<HTMLDivElement>(null);
   const loadMoreRef = useRef<HTMLButtonElement>(null);
   const pendingFocus = useRef<number | "collapse" | null>(null);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+
+  const showcaseItems = useMemo(
+    () =>
+      sortedProjects.slice(0, 7).map((item) => ({
+        id: item.id,
+        name: item.name,
+        url: item.url,
+        image: item.image,
+        industry: t(item.industryKey),
+        description: t(item.descKey),
+        tags: item.tags,
+      })),
+    [t]
+  );
 
   const filtered = activeFilter === "all"
     ? sortedProjects
@@ -521,6 +536,21 @@ const PortfolioPage = () => {
           <p className="text-base text-muted-foreground max-w-xl leading-relaxed">
             {t('portfolio.heroIntro')}
           </p>
+        </div>
+      </section>
+
+      {/* INTERACTIVE SHOWCASE */}
+      <PortfolioShowcase
+        projects={showcaseItems}
+        lang={i18n.language === 'en' ? 'en' : 'hr'}
+      />
+
+      {/* ALL REFERENCES HEADING */}
+      <section className="pt-2 pb-2">
+        <div className="container mx-auto px-4 max-w-6xl">
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight">
+            {t('portfolio.allReferences')}
+          </h2>
         </div>
       </section>
 
