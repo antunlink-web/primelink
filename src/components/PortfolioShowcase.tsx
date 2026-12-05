@@ -164,25 +164,26 @@ export const PortfolioShowcase: React.FC<PortfolioShowcaseProps> = ({
     return () => ro.disconnect();
   }, []);
 
-  // Keep active index bounded if items prop changes
+  // Keep active index within range if items prop changes (position stays unbounded for infinite loop)
   useEffect(() => {
     if (count === 0) return;
-    setActiveIndex((prev) => clamp(prev, 0, count - 1));
-    animRef.current.target = clamp(animRef.current.target, 0, count - 1);
-    animRef.current.current = clamp(animRef.current.current, 0, count - 1);
+    setActiveIndex((prev) => ((prev % count) + count) % count);
   }, [count]);
 
   const goToIndex = useCallback(
     (next: number) => {
       if (count === 0) return;
-      const bounded = clamp(next, 0, count - 1);
-      animRef.current.target = bounded;
-      setActiveIndex(bounded);
+      const targetIdx = ((Math.round(next) % count) + count) % count;
+      const curIdx = ((Math.round(animRef.current.target) % count) + count) % count;
+      let step = ((targetIdx - curIdx) % count + count) % count;
+      if (step > count / 2) step -= count;
+      animRef.current.target += step;
+      setActiveIndex(targetIdx);
 
       // Sync mobile scroll track if rendered
       const track = mobileTrackRef.current;
       if (track) {
-        const card = track.children[bounded] as HTMLElement | undefined;
+        const card = track.children[targetIdx] as HTMLElement | undefined;
         if (card) {
           card.scrollIntoView({
             behavior: reducedMotion ? 'auto' : 'smooth',
@@ -220,13 +221,16 @@ export const PortfolioShowcase: React.FC<PortfolioShowcaseProps> = ({
 
       const W = st.stageWidth;
       const cardW = st.cardWidth;
+      const cardH = cardW * 0.625;
       const stepX = clamp(W * 0.28, 220, 340);
 
       for (let i = 0; i < count; i++) {
         const card = cardRefs.current[i];
         if (!card) continue;
 
-        const d = i - st.current;
+        let d = i - st.current;
+        d = ((d % count) + count) % count;
+        if (d > count / 2) d -= count;
         const absD = Math.abs(d);
 
         // Show dominant card + up to 2 neighbors per side
@@ -254,7 +258,7 @@ export const PortfolioShowcase: React.FC<PortfolioShowcaseProps> = ({
         card.style.width = `${cardW}px`;
         card.style.opacity = opacity.toFixed(3);
         card.style.zIndex = String(Math.round(50 - absD * 10 + (isHovered ? 6 : 0)));
-        card.style.transform = `translate3d(${translateX.toFixed(1)}px, ${translateY.toFixed(1)}px, ${translateZ.toFixed(1)}px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        card.style.transform = `translate3d(${(translateX - cardW / 2).toFixed(1)}px, ${(translateY - cardH / 2).toFixed(1)}px, ${translateZ.toFixed(1)}px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
       }
 
       rafId = requestAnimationFrame(frame);
@@ -263,6 +267,19 @@ export const PortfolioShowcase: React.FC<PortfolioShowcaseProps> = ({
     rafId = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(rafId);
   }, [count, reducedMotion]);
+
+  // Continuous infinite auto-advance (desktop only; pauses on hover/drag/modal and reduced motion)
+  useEffect(() => {
+    if (count <= 1 || reducedMotion) return;
+    const id = window.setInterval(() => {
+      const st = animRef.current;
+      if (window.innerWidth < 768) return;
+      if (st.hovered !== null || st.dragging || detailIndex !== null) return;
+      st.target += 1;
+      setActiveIndex(((Math.round(st.target) % count) + count) % count);
+    }, 3500);
+    return () => window.clearInterval(id);
+  }, [count, reducedMotion, detailIndex]);
 
   // Modal focus management, Escape handling, and focus trap
   const openDetailModal = useCallback((idx: number, triggerEl?: HTMLElement | null) => {
@@ -351,9 +368,9 @@ export const PortfolioShowcase: React.FC<PortfolioShowcaseProps> = ({
       const dx = e.clientX - st.dragStartX;
       if (Math.abs(dx) > 6) st.dragMoved = true;
       if (st.dragMoved) {
-        const next = clamp(st.dragStartTarget - dx / 260, 0, count - 1);
+        const next = st.dragStartTarget - dx / 260;
         st.target = next;
-        const rounded = Math.round(next);
+        const rounded = ((Math.round(next) % count) + count) % count;
         if (rounded !== activeIndex) setActiveIndex(rounded);
       }
     }
@@ -363,9 +380,9 @@ export const PortfolioShowcase: React.FC<PortfolioShowcaseProps> = ({
     const st = animRef.current;
     if (st.dragging) {
       st.dragging = false;
-      const snapped = clamp(Math.round(st.target), 0, count - 1);
+      const snapped = Math.round(st.target);
       st.target = snapped;
-      setActiveIndex(snapped);
+      setActiveIndex(((snapped % count) + count) % count);
       setTimeout(() => {
         st.dragMoved = false;
       }, 40);
@@ -382,9 +399,9 @@ export const PortfolioShowcase: React.FC<PortfolioShowcaseProps> = ({
   const handleStageWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 10) {
       const st = animRef.current;
-      const next = clamp(st.target + e.deltaX / 320, 0, count - 1);
+      const next = st.target + e.deltaX / 320;
       st.target = next;
-      const rounded = Math.round(next);
+      const rounded = ((Math.round(next) % count) + count) % count;
       if (rounded !== activeIndex) setActiveIndex(rounded);
     }
   };
@@ -454,7 +471,6 @@ export const PortfolioShowcase: React.FC<PortfolioShowcaseProps> = ({
             <button
               type="button"
               onClick={() => goToIndex(activeIndex - 1)}
-              disabled={activeIndex === 0}
               aria-label={copy.prevProject}
               className="w-10 h-10 rounded-lg border border-border bg-card text-foreground flex items-center justify-center transition-colors hover:bg-secondary disabled:opacity-35 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
             >
@@ -463,7 +479,6 @@ export const PortfolioShowcase: React.FC<PortfolioShowcaseProps> = ({
             <button
               type="button"
               onClick={() => goToIndex(activeIndex + 1)}
-              disabled={activeIndex === count - 1}
               aria-label={copy.nextProject}
               className="w-10 h-10 rounded-lg border border-border bg-card text-foreground flex items-center justify-center transition-colors hover:bg-secondary disabled:opacity-35 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
             >
@@ -773,7 +788,6 @@ export const PortfolioShowcase: React.FC<PortfolioShowcaseProps> = ({
             <button
               type="button"
               onClick={() => goToIndex(activeIndex - 1)}
-              disabled={activeIndex === 0}
               aria-label={copy.prevProject}
               className="w-11 h-11 rounded-lg border border-border bg-card text-foreground flex items-center justify-center disabled:opacity-35"
             >
@@ -795,7 +809,6 @@ export const PortfolioShowcase: React.FC<PortfolioShowcaseProps> = ({
             <button
               type="button"
               onClick={() => goToIndex(activeIndex + 1)}
-              disabled={activeIndex === count - 1}
               aria-label={copy.nextProject}
               className="w-11 h-11 rounded-lg border border-border bg-card text-foreground flex items-center justify-center disabled:opacity-35"
             >
