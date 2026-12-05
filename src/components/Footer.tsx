@@ -93,6 +93,7 @@ const Footer = () => {
               <li><Link to="/integracije-karticnog-placanja" className={footerLink}>PrimePay</Link></li>
               <li><Link to="/izrada-web-trgovina" className={footerLink}>{getService("izrada-web-trgovina", i18n.language)?.navTitle}</Link></li>
               <li><Link to="/redizajn-web-stranice" className={footerLink}>PrimeDemo</Link></li>
+              <li><a href="https://ai.primelink.hr/" target="_blank" rel="noopener noreferrer" className={footerLink}>PrimeLink AI</a></li>
             </ul>
           </nav>
 
